@@ -1,0 +1,52 @@
+<!doctype html>
+<html>
+  <head>
+    <title>yang ketiga kali ()</title>
+    <link rel="stylesheet" href="leaflet/leaflet.css" />
+    <script src="leaflet/leaflet.js"></script>
+  </head>
+  <body>
+    <div id="map" style="height: 100vh"></div>
+  </body>
+  <script>
+    var map = L.map("map").setView([-6.585, 106.8], 13);
+    L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
+      maxZoom: 20,
+      minZoom: 13,
+    }).addTo(map);
+
+    map.setMaxBounds([
+      [-6.585, 106.8],
+      [-6.585, 106.8],
+    ]);
+
+    L.polygon([
+      [-6.57, 106.8],
+      [-6.57, 106.75],
+      [-6.6, 106.79],
+      [-6.6, 106.8],
+    ], {color: 'red'})
+      .addTo(map)
+      .bindPopup("geogoeoegoe");
+
+      L.control.scale().addTo(map);
+
+    fetch("data/faskes.geojson")
+      .then((res) => res.json())
+      .then((data) => {
+        L.geoJSON(data, {
+            pointToLayer: (l, latlng) => L.circleMarker (latlng,{
+                border: 8,
+                color: 'white',
+                fillColor: 'blue',
+                fillOpacity: 0.8
+            })
+        })
+          .bindPopup((l) => {
+            var p = l.feature.properties;
+            return `<b> Nama : ${p.nama}<b>`;
+          })
+          .addTo(map);
+      });
+  </script>
+</html>

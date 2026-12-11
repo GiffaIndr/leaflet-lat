@@ -1,0 +1,53 @@
+<!doctype html>
+<html>
+  <head>
+    <title>yg 5</title>
+    <link rel="stylesheet" href="leaflet/leaflet.css" />
+    <script src="leaflet/leaflet.js"></script>
+  </head>
+  <body>
+    <div id="map" style="height: 100vh"></div>
+  </body>
+  <script>
+    var map = L.map("map").setView([-6.585, 106.8], 13);
+    L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
+      maxZoom: 17,
+      minZoom: 8,
+    }).addTo(map);
+    //set boundaris
+    map.setMaxBounds([
+      [-6.585, 106.8],
+      [-6.585, 106.8],
+    ]);
+
+    L.polygon([
+      [-6.57, 106.81],
+      [-6.57, 106.79],
+      [-6.6, 106.76],
+      [-6.6, 106.83],
+    ])
+      .addTo(map)
+      .bindPopup("ini poly");
+
+      L.control.scale().addTo(map);
+
+    fetch("data/faskes.geojson")
+      .then((res) => res.json())
+      .then((data) => {
+        L.geoJSON(data, {
+          pointToLayer: (l, latlng) =>
+            L.circleMarker(latlng, {
+              border: 8,
+              color: "blue",
+              fillColor: "red",
+              fillOpacity: 0.8,
+            })
+        })
+          .bindPopup((l) => {
+            var p = l.feature.properties;
+            return `<b> ${p.nama} </b>`;
+          })
+          .addTo(map);
+      });
+  </script>
+</html>

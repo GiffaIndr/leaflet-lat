@@ -1,0 +1,484 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="utf-8" />
+    <title>WebGIS Fasilitas Kesehatan Kota Bandung</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+    <!-- Leaflet CSS -->
+    <link
+      rel="stylesheet"
+      href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+    />
+    <!-- Leaflet Routing Machine CSS -->
+    <link
+      rel="stylesheet"
+      href="https://unpkg.com/leaflet-routing-machine@3.2.12/dist/leaflet-routing-machine.css"
+    />
+
+    <style>
+      :root {
+        --primary: #6367ff;
+        --secondary: #8494ff;
+        --accent: #c9beff;
+        --light: #ffebff;
+        --dark: #1e1e2f;
+      }
+
+      * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
+      body {
+        font-family: "Inter", system-ui, sans-serif;
+        background-color: var(--light);
+        color: var(--dark);
+        padding: 24px;
+      }
+      .container {
+        max-width: 1200px;
+        margin: 0 auto;
+        position: relative;
+      }
+
+      header {
+        background: linear-gradient(135deg, var(--primary), var(--secondary));
+        color: #ffffff;
+        padding: 24px;
+        border-radius: 16px;
+        margin-bottom: 20px;
+        box-shadow: 0 10px 20px rgba(99, 103, 255, 0.25);
+      }
+      header h1 {
+        font-size: 24px;
+        font-weight: 700;
+        margin-bottom: 6px;
+      }
+      header p {
+        font-size: 14px;
+        opacity: 0.9;
+      }
+
+      .instruction-banner {
+        background-color: #ffeaa7;
+        color: #d35400;
+        padding: 10px 16px;
+        border-radius: 8px;
+        font-size: 13px;
+        font-weight: 600;
+        margin-bottom: 16px;
+        display: inline-block;
+      }
+
+      .control-bar {
+        display: flex;
+        gap: 12px;
+        margin-bottom: 16px;
+        flex-wrap: wrap;
+      }
+      .search-input,
+      .filter-select {
+        padding: 12px 16px;
+        border-radius: 12px;
+        border: 2px solid var(--accent);
+        font-family: inherit;
+        font-size: 14px;
+        outline: none;
+        transition: 0.2s;
+      }
+      .search-input {
+        flex: 1;
+        min-width: 240px;
+      }
+      .search-input:focus,
+      .filter-select:focus {
+        border-color: var(--primary);
+        box-shadow: 0 0 0 3px rgba(99, 103, 255, 0.15);
+      }
+
+      #map {
+        height: 600px;
+        width: 100%;
+        border-radius: 16px;
+        box-shadow: 0 12px 30px rgba(0, 0, 0, 0.08);
+        border: 2px solid var(--accent);
+        z-index: 1;
+      }
+
+      .health-pin {
+        width: 32px;
+        height: 32px;
+        border: 2px solid #ffffff;
+        border-radius: 50% 50% 50% 0;
+        transform: rotate(-45deg);
+        box-shadow: 0 4px 8px rgba(0, 0, 0, 0.25);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      }
+      .health-pin::after {
+        content: "+";
+        transform: rotate(45deg);
+        color: #ffffff;
+        font-weight: bold;
+        font-size: 20px;
+        margin-top: -2px;
+      }
+
+      .leaflet-popup-content-wrapper {
+        border-radius: 14px;
+        padding: 0;
+        overflow: hidden;
+      }
+      .leaflet-popup-content {
+        margin: 0 !important;
+        width: 280px !important;
+      }
+      .popup-card {
+        padding: 16px;
+        background: #ffffff;
+      }
+      .popup-title {
+        font-size: 16px;
+        font-weight: 700;
+        margin-bottom: 8px;
+      }
+      .popup-badge {
+        display: inline-block;
+        padding: 4px 10px;
+        border-radius: 20px;
+        font-weight: 600;
+        font-size: 12px;
+        margin-bottom: 12px;
+      }
+      .popup-description {
+        font-size: 13px;
+        color: #555568;
+        line-height: 1.5;
+        margin-bottom: 12px;
+      }
+
+      .legend-card {
+        background: #ffffff;
+        padding: 14px 16px;
+        border-radius: 12px;
+        box-shadow: 0 6px 20px rgba(0, 0, 0, 0.15);
+        font-size: 13px;
+      }
+      .legend-title {
+        font-weight: 700;
+        margin-bottom: 10px;
+        font-size: 14px;
+        border-bottom: 1px solid #eee;
+        padding-bottom: 4px;
+      }
+      .legend-item {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        margin-bottom: 6px;
+      }
+      .legend-color {
+        width: 14px;
+        height: 14px;
+        border-radius: 50%;
+        box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+      }
+
+      .leaflet-routing-container {
+        display: none !important;
+      }
+
+      /* Styling Toast Notification Modern */
+      .custom-toast {
+        position: fixed;
+        bottom: 40px;
+        left: 50%;
+        transform: translateX(-50%) translateY(100px);
+        background-color: var(--dark);
+        color: #ffffff;
+        padding: 16px 24px;
+        border-radius: 12px;
+        box-shadow: 0 15px 35px rgba(0, 0, 0, 0.3);
+        display: flex;
+        align-items: center;
+        gap: 16px;
+        z-index: 9999;
+        opacity: 0;
+        visibility: hidden;
+        transition: all 0.5s cubic-bezier(0.68, -0.55, 0.265, 1.55); /* Efek memantul */
+      }
+
+      .custom-toast.show {
+        transform: translateX(-50%) translateY(0);
+        opacity: 1;
+        visibility: visible;
+      }
+
+      .toast-icon {
+        font-size: 28px;
+        background: var(--primary);
+        width: 48px;
+        height: 48px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        border-radius: 50%;
+      }
+
+      .toast-content {
+        display: flex;
+        flex-direction: column;
+      }
+      .toast-title {
+        font-weight: 700;
+        font-size: 15px;
+        margin-bottom: 4px;
+        color: var(--accent);
+      }
+      .toast-desc {
+        font-size: 13px;
+        opacity: 0.9;
+        line-height: 1.4;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="container">
+      <header>
+        <h1>WebGIS Fasilitas Kesehatan</h1>
+        <p>
+          Peta lokasi rumah sakit, puskesmas, dan klinik di wilayah Kota Bandung 
+        </p>
+        <i>Syaikhani Giffa Indrawan (J0403241147)</i>
+      </header>
+
+      <div class="instruction-banner">
+        📍 Tips: Klik di area mana saja pada peta untuk mencari rute jalan ke
+        Fasilitas Kesehatan terdekat!
+      </div>
+
+      <div class="control-bar">
+        <input
+          type="text"
+          id="searchInput"
+          class="search-input"
+          placeholder="Cari nama fasilitas atau keterangan..."
+        />
+        <select id="filterSelect" class="filter-select">
+          <option value="all">Semua Jenis Faskes</option>
+          <option value="Rumah Sakit Umum">Rumah Sakit Umum</option>
+          <option value="Rumah Sakit Swasta">Rumah Sakit Swasta</option>
+          <option value="Rumah Sakit Ibu & Anak">Rumah Sakit Ibu & Anak</option>
+          <option value="Rumah Sakit Khusus">Rumah Sakit Khusus</option>
+          <option value="Puskesmas">Puskesmas</option>
+          <option value="Klinik Spesialis">Klinik Spesialis</option>
+        </select>
+      </div>
+
+      <div id="map"></div>
+    </div>
+
+    <!-- Elemen Toast Notification -->
+    <div id="toastNotification" class="custom-toast">
+      <div class="toast-icon">🗺️</div>
+      <div class="toast-content">
+        <div class="toast-title" id="toastTitle">Rute Ditemukan!</div>
+        <div class="toast-desc" id="toastDesc">Menuju lokasi terdekat...</div>
+      </div>
+    </div>
+
+    <!-- Leaflet JS -->
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <!-- Leaflet Routing Machine JS -->
+    <script src="https://unpkg.com/leaflet-routing-machine@3.2.12/dist/leaflet-routing-machine.js"></script>
+
+    <script>
+      var map = L.map("map", {
+        center: [-6.9175, 107.6191],
+        zoom: 13,
+        minZoom: 12,
+        maxZoom: 18,
+      });
+      var bounds = L.latLngBounds(
+        L.latLng(-7.0, 107.5),
+        L.latLng(-6.8, 107.75),
+      );
+      map.setMaxBounds(bounds);
+      map.on("drag", function () {
+        map.panInsideBounds(bounds, { animate: false });
+      });
+
+      L.tileLayer(
+        "https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png?key=cb1_3p9s_1_2f5fb2db431f4369f9c1c772",
+        {
+          maxZoom: 19,
+          attribution: "&copy; OpenStreetMap &copy; CARTO",
+        },
+      ).addTo(map);
+
+      const categoryColors = {
+        "Rumah Sakit Umum": "#6367ff",
+        "Rumah Sakit Swasta": "#00b894",
+        "Rumah Sakit Ibu & Anak": "#e84393",
+        "Rumah Sakit Khusus": "#e17055",
+        Puskesmas: "#00cec9",
+        "Klinik Spesialis": "#fdcb6e",
+      };
+
+      function getColor(jenis) {
+        return categoryColors[jenis] || "#6367ff";
+      }
+
+      let geoData = null;
+      let faskesLayerGroup = L.layerGroup().addTo(map);
+
+      let routingControl = null;
+      let userMarker = null;
+      let toastTimeout = null;
+
+      // Fungsi untuk menampilkan Toast UI
+      function showToast(title, desc) {
+        const toast = document.getElementById("toastNotification");
+        document.getElementById("toastTitle").innerText = title;
+        document.getElementById("toastDesc").innerHTML = desc;
+
+        toast.classList.add("show");
+
+        if (toastTimeout) clearTimeout(toastTimeout);
+        toastTimeout = setTimeout(() => {
+          toast.classList.remove("show");
+        }, 6000); // Hilang otomatis setelah 6 detik
+      }
+
+      function updateMap() {
+        faskesLayerGroup.clearLayers();
+        if (!geoData) return;
+
+        const searchText = document
+          .getElementById("searchInput")
+          .value.toLowerCase();
+        const selectedJenis = document.getElementById("filterSelect").value;
+
+        const filteredLayer = L.geoJSON(geoData, {
+          filter: function (feature) {
+            const namaMatch = feature.properties.nama
+              .toLowerCase()
+              .includes(searchText);
+            const ketMatch = feature.properties.keterangan
+              ? feature.properties.keterangan.toLowerCase().includes(searchText)
+              : false;
+            const jenisMatch =
+              selectedJenis === "all" ||
+              feature.properties.jenis === selectedJenis;
+            return (namaMatch || ketMatch) && jenisMatch;
+          },
+          pointToLayer: function (feature, latlng) {
+            const markerColor = getColor(feature.properties.jenis);
+            const customIcon = L.divIcon({
+              className: "custom-div-icon",
+              html: `<div class='health-pin' style='background-color: ${markerColor};'></div>`,
+              iconSize: [32, 32],
+              iconAnchor: [16, 32],
+              popupAnchor: [0, -32],
+            });
+
+            const popupContent = `
+              <div class="popup-card">
+                <div class="popup-title">${feature.properties.nama}</div>
+                <span class="popup-badge" style="background-color: ${markerColor}20; color: ${markerColor}; border: 1px solid ${markerColor};">${feature.properties.jenis}</span>
+                <div class="popup-description">${feature.properties.keterangan}</div>
+              </div>`;
+            return L.marker(latlng, { icon: customIcon }).bindPopup(
+              popupContent,
+            );
+          },
+        });
+        faskesLayerGroup.addLayer(filteredLayer);
+      }
+
+      fetch("data/faskes.geojson")
+        .then((res) => res.json())
+        .then((data) => {
+          geoData = data;
+          updateMap();
+        });
+
+      document
+        .getElementById("searchInput")
+        .addEventListener("input", updateMap);
+      document
+        .getElementById("filterSelect")
+        .addEventListener("change", updateMap);
+
+      map.on("click", function (e) {
+        if (!geoData) return;
+
+        const userLatlng = e.latlng;
+
+        if (userMarker) map.removeLayer(userMarker);
+        userMarker = L.circleMarker(userLatlng, {
+          color: "#d35400",
+          fillColor: "#ffeaa7",
+          fillOpacity: 1,
+          radius: 8,
+          weight: 3,
+        })
+          .bindPopup("<b>Titik Lokasi Anda</b>")
+          .addTo(map)
+          .openPopup();
+
+        let nearestFaskes = null;
+        let minDistance = Infinity;
+
+        geoData.features.forEach((feature) => {
+          const faskesLatlng = L.latLng(
+            feature.geometry.coordinates[1],
+            feature.geometry.coordinates[0],
+          );
+          const distance = map.distance(userLatlng, faskesLatlng);
+
+          if (distance < minDistance) {
+            minDistance = distance;
+            nearestFaskes = { feature: feature, latlng: faskesLatlng };
+          }
+        });
+
+        if (nearestFaskes) {
+          if (routingControl) map.removeControl(routingControl);
+
+          routingControl = L.Routing.control({
+            waypoints: [userLatlng, nearestFaskes.latlng],
+            routeWhileDragging: false,
+            addWaypoints: false,
+            fitSelectedRoutes: true,
+            lineOptions: {
+              styles: [{ color: "#6367ff", opacity: 0.8, weight: 6 }],
+            },
+            createMarker: function () {
+              return null;
+            },
+          }).addTo(map);
+
+          showToast(
+            "Rute Ditemukan!",
+            `Tujuan: <b>${nearestFaskes.feature.properties.nama}</b><br>Jarak Udara: <b>${(minDistance / 1000).toFixed(2)} km</b>`,
+          );
+        }
+      });
+
+      const legend = L.control({ position: "bottomright" });
+      legend.onAdd = function () {
+        const div = L.DomUtil.create("div", "legend-card");
+        let html = `<div class="legend-title">Legenda Faskes</div>`;
+        for (const [jenis, color] of Object.entries(categoryColors)) {
+          html += `<div class="legend-item"><span class="legend-color" style="background-color: ${color};"></span><span>${jenis}</span></div>`;
+        }
+        div.innerHTML = html;
+        return div;
+      };
+      legend.addTo(map);
+    </script>
+  </body>
+</html>

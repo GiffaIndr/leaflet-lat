@@ -1,0 +1,56 @@
+<!doctype html>
+<html>
+  <head>
+    <title>index3</title>
+    <link rel="stylesheet" href="leaflet/leaflet.css" />
+    <script src="leaflet/leaflet.js"></script>
+  </head>
+  <body>
+    <div id="map" style="height: 100vh"></div>
+  </body>
+  <script>
+    var map = L.map("map").setView([-6.585, 106.8], 13);
+    L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
+      minZoom: 13,
+      maxZoom: 18,
+    }).addTo(map);
+
+    map.setMaxBounds([
+      [-6.585, 106.8],
+      [-6.585, 106.8],
+    ]);
+
+    //polygon
+    L.polygon(
+      [
+        [-6.57, 106.78],
+        [-6.57, 106.8],
+        [-6.62, 106.83],
+        [-6.62, 106.74],
+      ],
+      { color: "red", opacity: 0.8 },
+    )
+      .addTo(map)
+      .bindPopup("poligon");
+
+      L.control.scale().addTo(map);
+      
+    fetch("data/faskes.geojson")
+      .then((res) => res.json())
+      .then((data) => {
+        L.geoJSON(data, {
+            pointToLayer : (f, latlng) => L.circleMarker(latlng, {
+                radius: 8,
+                color: 'orange',
+                fillColor: 'blue',
+                fillOpacity: 0.8
+            })
+        })
+          .bindPopup((l) => {
+            var p = l.feature.properties;
+            return `<b>Nama ${p.nama}</b> <br> Jenis: ${p.jenis}, Keterangan ${p.keterangan}`;
+          })
+          .addTo(map);
+      });
+  </script>
+</html>

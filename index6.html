@@ -1,0 +1,55 @@
+<!doctype html>
+<html>
+  <head>
+    <link rel="stylesheet" , href="leaflet/leaflet.css" />
+    <script src="leaflet/leaflet.js"></script>
+    <title>terakhir</title>
+  </head>
+  <body>
+    <div id="map" style="height: 100vh"></div>
+  </body>
+  <script>
+    var map = L.map("map").setView([-6.585, 106.8], 13);
+    L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
+      maxZoom: 17,
+      minZoom: 8,
+    }).addTo(map);
+
+    map.setMaxBounds([
+      [-6.585, 106.8],
+      [-6.585, 106.8],
+    ]);
+
+    L.polygon(
+      [
+        [-6.57, 106.82],
+        [-6.57, 106.79],
+        [-6.6, 106.79],
+        [-6.6, 106.84],
+      ],
+      {
+        color: "orange",
+      },
+    )
+      .addTo(map)
+      .bindPopup("ini adalah poly");
+
+    fetch("data/faskes.geojson")
+      .then((res) => res.json())
+      .then((data) => {
+        L.geoJSON(data, {
+          pointToLayer: (l, latlng) =>
+            L.circleMarker(latlng, {
+              color: "blue",
+              fillColor: "red",
+              opacityColor: 0.8,
+            }),
+        })
+          .bindPopup((l) => {
+            var p = l.feature.properties;
+            return `${p.nama}`;
+          })
+          .addTo(map);
+      });
+  </script>
+</html>

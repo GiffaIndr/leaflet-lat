@@ -1,0 +1,125 @@
+{
+  "type": "FeatureCollection",
+  "features": [
+    {
+      "type": "Feature",
+      "properties": {
+        "nama": "RSUD Kota Bogor",
+        "jenis": "Rumah Sakit Umum",
+        "keterangan": "Rumah sakit umum daerah milik Pemkot Bogor di Jl. Dr. Semeru"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [106.7773, -6.5797]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "nama": "RS PMI Bogor",
+        "jenis": "Rumah Sakit Swasta",
+        "keterangan": "Rumah sakit rujukan di Jl. Raya Pajajaran, Bogor Tengah"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [106.8054, -6.5993]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "nama": "RS Azra Bogor",
+        "jenis": "Rumah Sakit Swasta",
+        "keterangan": "Pelayanan kesehatan lengkap di kawasan Pajajaran, Bogor Utara"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [106.8075, -6.5820]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "nama": "RS Siloam Hospitals Bogor",
+        "jenis": "Rumah Sakit Swasta",
+        "keterangan": "Rumah sakit swasta modern di Jl. Raya Pajajaran No. 27"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [106.8048, -6.5954]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "nama": "RS Salak Bogor",
+        "jenis": "Rumah Sakit Umum",
+        "keterangan": "Rumah sakit TNI AD di Jl. Jend. Sudirman, Bogor Tengah"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [106.7946, -6.5913]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "nama": "RS BMC Mayapada Bogor",
+        "jenis": "Rumah Sakit Swasta",
+        "keterangan": "Rumah sakit di kawasan Baranangsiang, Bogor Timur"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [106.8117, -6.6091]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "nama": "RS Hermina Bogor",
+        "jenis": "Rumah Sakit Ibu & Anak",
+        "keterangan": "Pelayanan ibu, anak, dan umum di kawasan Taman Yasmin"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [106.7745, -6.5570]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "nama": "RS Ummi Bogor",
+        "jenis": "Rumah Sakit Swasta",
+        "keterangan": "Rumah sakit keluarga di kawasan Empang, Bogor Selatan"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [106.7924, -6.6083]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "nama": "Puskesmas Bogor Tengah",
+        "jenis": "Puskesmas",
+        "keterangan": "Pusat pelayanan kesehatan masyarakat di wilayah Pabaton"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [106.7905, -6.5968]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "nama": "Puskesmas Tegal Gundil",
+        "jenis": "Puskesmas",
+        "keterangan": "Pusat pelayanan kesehatan masyarakat di Bogor Utara"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [106.8152, -6.5745]
+      }
+    }
+  ]
+}

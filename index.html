@@ -1,0 +1,59 @@
+<!doctype html>
+<html>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>WebGIS Faskes Bogor</title>
+    <link rel="stylesheet" href="leaflet/leaflet.css" />
+    <script src="leaflet/leaflet.js"></script>
+  </head>
+  <body style="margin: 0">
+    <div id="map" style="height: 100vh"></div>
+
+    <script>
+      var map = L.map("map").setView([-6.595, 106.8], 13);
+      L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
+        maxZoom: 18,
+        minZoom: 11,
+      }).addTo(map);
+
+      map.setMaxBounds([
+        [-6.66, 106.73],
+        [-6.53, 106.87],
+      ]);
+
+      L.polygon(
+        [
+          [-6.57, 106.77],
+          [-6.57, 106.82],
+          [-6.62, 106.82],
+          [-6.62, 106.77],
+        ],
+        { color: "blue", fillOpacity: 0.2 },
+      )
+        .addTo(map)
+        .bindPopup("Area Faskes Kota Bogor");
+
+      L.control.scale().addTo(map);
+
+      fetch("data/faskes.geojson")
+        .then((res) => res.json())
+        .then((data) => {
+          L.geoJSON(data, {
+            pointToLayer: (f, latlng) =>
+              L.circleMarker(latlng, {
+                radius: 8,
+                color: "white",
+                fillColor: "blue",
+                fillOpacity: 0.8, 
+              }),
+          })
+            .bindPopup((l) => {
+              var p = l.feature.properties;
+              return `<b>${p.nama}</b><br>${p.jenis}<br>${p.keterangan}`;
+            })
+            .addTo(map);
+        });
+    </script>
+  </body>
+</html>
